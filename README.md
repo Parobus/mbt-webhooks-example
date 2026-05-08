@@ -9,9 +9,11 @@ harness:
 3. Calls the GraphiQL/GraphQL endpoint at
    `https://api.mortgagebroker.tools` to create a `WebhookSubscription`
    pointing at the tunnel URL.
-4. Verifies the `X-Webhook-Signature` on every inbound delivery — computing
-   both the `CANONICAL_JSON` (sorted-keys, no-whitespace) and `RAW_BODY`
-   HMAC-SHA256 and reporting which (if either) matches.
+4. Verifies the `X-Webhook-Signature` on every inbound delivery — honouring
+   the `alg=` tag (typically `sha512`), or falling back to trying both
+   `sha512` and `sha256` if no tag is present, against `raw_body`,
+   `canonical_json` (sorted-keys, no-whitespace), and timestamped variants of
+   each. Reports which combination (if any) matches.
 5. Deletes the subscription on `Ctrl+C` (best-effort via introspection).
 
 ## Install
